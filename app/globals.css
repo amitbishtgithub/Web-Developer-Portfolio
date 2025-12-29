@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* No global colors; components decide their own colors */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* --- Scroll reveal --- */
+.reveal {
+  transition:
+    opacity 900ms ease,
+    transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 900ms ease;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+.reveal--out {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+}
+.reveal--in {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* --- Animated CTA button --- */
+@keyframes cta-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(140%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cta-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+      0 10px 30px rgba(99, 102, 241, 0.18),
+      0 12px 50px rgba(236, 72, 153, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+      0 14px 44px rgba(99, 102, 241, 0.26),
+      0 18px 70px rgba(236, 72, 153, 0.22);
+  }
+}
+
+.cta-animated {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  animation: cta-glow 2.6s ease-in-out infinite;
+}
+.cta-animated::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.08) 60%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  animation: cta-sheen 2.8s ease-in-out infinite;
+  z-index: -1;
+}
+
+/* --- Services background "blending carousel" --- */
+@keyframes services-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 120% 50%;
+  }
+}
+@keyframes services-pan-rev {
+  0% {
+    background-position: 120% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.services-wrap {
+  position: relative;
+  isolation: isolate;
+}
+
+.services-carousel {
+  position: absolute;
+  inset: -64px;
+  pointer-events: none;
+  opacity: 0.55;
+  filter: blur(18px) saturate(145%);
+  transform: translateZ(0);
+  transition: opacity 320ms ease, filter 320ms ease, transform 320ms ease;
+
+  /* "carousel": big blended gradients that pan horizontally */
+  background-image:
+    radial-gradient(900px 500px at 10% 30%, rgba(99, 102, 241, 0.34), transparent 60%),
+    radial-gradient(780px 520px at 60% 45%, rgba(236, 72, 153, 0.26), transparent 62%),
+    radial-gradient(850px 520px at 92% 55%, rgba(34, 211, 238, 0.22), transparent 62%),
+    radial-gradient(700px 460px at 30% 85%, rgba(168, 85, 247, 0.20), transparent 60%);
+  background-size: 220% 220%;
+  animation: services-pan 30s linear infinite;
+
+  /* fade edges so it feels premium */
+  -webkit-mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 1) 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 1) 62%, transparent 100%);
+
+  /* blending */
+  mix-blend-mode: multiply;
+}
+
+.dark .services-carousel {
+  opacity: 0.5;
+  mix-blend-mode: screen;
+}
+
+.services-carousel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(820px 520px at 15% 55%, rgba(34, 211, 238, 0.18), transparent 60%),
+    radial-gradient(900px 520px at 55% 35%, rgba(99, 102, 241, 0.22), transparent 62%),
+    radial-gradient(820px 520px at 92% 40%, rgba(236, 72, 153, 0.18), transparent 62%);
+  background-size: 240% 240%;
+  animation: services-pan-rev 42s linear infinite;
+}
+
+.services-wrap:hover .services-carousel,
+.services-wrap:hover .services-carousel::after {
+  animation-play-state: paused;
+}
+
+.services-wrap:hover .services-carousel {
+  opacity: 0.78;
+  filter: blur(12px) saturate(165%);
+  transform: scale(1.02);
+}
